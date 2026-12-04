@@ -1,0 +1,166 @@
+# Ume Umami · Web y panel 1.0
+
+Sitio independiente de Wix, preparado para Netlify. Incluye código completo, fotos y logo recuperados del sitio original, tipografías locales, panel de contenido y almacenamiento compartido.
+
+## Qué incluye
+
+- Inicio con nueva presentación y acceso a las experiencias.
+- Experiencias, historia, equipo y galería ampliable.
+- Agenda con filtros por categoría, eventos destacados, horarios, ciudad, lugar y valor opcional.
+- Eventos publicados o en borrador; disponibilidad abierta, completa o cancelada. Los eventos anteriores pasan a un archivo consultable.
+- Novedades con lectura ampliada. Esta sección aparece cuando hay una publicación.
+- Reservas y consultas por WhatsApp. La reserva se confirma en la conversación; la web no cobra ni asigna cupos.
+- Panel en `/admin` para editar todas esas secciones y los datos de contacto.
+- Subida de fotos, conversión a WebP y reducción a 1600 px. El servidor acepta hasta 2 MB por imagen.
+- Respaldo e importación JSON de textos y referencias a fotos.
+- Sesiones de 8 horas con cookies HttpOnly y protección del servidor para cada escritura.
+- Guardado con control de versión: dos pestañas no pisan cambios sin avisar.
+
+## Primera publicación: recomendado con un repositorio
+
+1. Descomprimí el ZIP. La raíz del proyecto es la carpeta que contiene `package.json` y `netlify.toml`.
+2. Subí el contenido a un repositorio de GitHub. Conservá `package-lock.json`. No subas `.env`, `node_modules` ni `.local-data`.
+3. En Netlify importá ese repositorio como un proyecto nuevo.
+4. Los ajustes están en `netlify.toml`. Si Netlify los pregunta, usá:
+
+| Ajuste | Valor |
+| --- | --- |
+| Base directory | Vacío, si `package.json` está en la raíz |
+| Build command | `npm run build` |
+| Publish directory | `dist` |
+| Functions directory | `netlify/functions` |
+| Node.js | 22 o superior |
+
+5. Antes de usar el panel, agregá estas variables en **Project configuration → Environment variables**, con disponibilidad para **Functions**. Si tu interfaz no ofrece scopes, dejalas disponibles para todos los scopes.
+
+| Variable | Valor |
+| --- | --- |
+| `ADMIN_USERNAME` | El usuario elegido. Si se omite, se usa `admin` |
+| `ADMIN_PASSWORD` | Una contraseña propia de al menos 12 caracteres |
+| `ADMIN_SESSION_SECRET` | Un valor aleatorio distinto de la contraseña, de al menos 32 caracteres |
+| `CONTENT_STORE` | Opcional: `ume-umami-production`. Después del primer uso, conservá el mismo nombre |
+
+Podés generar el secreto con Node en tu computadora:
+
+```sh
+node -e "console.log(require('node:crypto').randomBytes(48).toString('hex'))"
+```
+
+No uses prefijos `VITE_` para estas variables. No hay contraseña de producción dentro del ZIP. No compartas estos valores ni los pongas en HTML o JavaScript público.
+
+6. Ejecutá un nuevo despliegue después de configurar o cambiar las variables.
+7. Entrá en el sitio y agregá `/admin` a su dirección. Ingresá con el usuario y la contraseña que definiste.
+8. Cargá un primer evento, aplicalo al borrador y pulsá **Guardar cambios**. Abrí el sitio en otra pestaña para comprobarlo.
+
+Netlify Blobs se utiliza desde las Functions con las credenciales de ejecución del propio sitio. No requiere crear una base de datos aparte ni poner un token de Netlify en el frontend. Los datos se conservan al volver a desplegar el mismo proyecto. Aplican los límites y la facturación de tu cuenta de Netlify.
+
+**No alcanza con arrastrar únicamente `dist` a Netlify Drop.** Ese método publica el diseño, pero no compila ni despliega las Functions del panel. Usá el repositorio o el CLI.
+
+## Alternativa: Netlify CLI
+
+Instalá Node.js 22 o superior. Desde la carpeta del proyecto:
+
+```sh
+npm ci
+npx netlify-cli login
+npx netlify-cli init
+```
+
+Configurá las variables desde el panel de Netlify y desplegá:
+
+```sh
+npx netlify-cli deploy --build --prod
+```
+
+No se incluye ni se necesita un token personal dentro de los archivos del sitio. El CLI gestiona el acceso en tu computadora.
+
+## Usar el panel
+
+1. Abrí `/admin` e ingresá.
+2. Elegí una sección: Eventos, Novedades, Experiencias, Galería o Equipo.
+3. Agregá o editá el elemento. Los nuevos contenidos empiezan como **Borrador**.
+4. Para mostrarlo a visitantes, elegí **Publicado**.
+5. Presioná **Aplicar al borrador** para aceptar la edición en el panel.
+6. Presioná **Guardar cambios** en la barra superior para escribir en el almacenamiento y publicar.
+
+El panel avisa si salís con cambios sin guardar. Si detecta cambios de otra pestaña, no los sobrescribe: exportá tu borrador desde Respaldo, recargá y aplicá las correcciones sobre la versión actual.
+
+**Textos y contacto** permite cambiar el WhatsApp en un único lugar. Todos los enlaces de consulta y reserva toman ese número. Ingresalo en formato internacional, solo números; para móviles argentinos, por ejemplo `5491134083465`.
+
+Al marcar un evento como **Completo**, la consulta ofrece lista de espera. Al marcarlo como **Cancelado**, la ficha lo informa y propone consultar otras experiencias. Las fechas se evalúan según el día en Argentina.
+
+Eliminar un elemento lo quita del borrador y se aplica al guardar. Si solo querés ocultarlo, cambialo a Borrador. Las imágenes cargadas no se borran automáticamente cuando quitás una publicación, para no romper otras referencias.
+
+## Contenido inicial y revisión
+
+- La base incluye la identidad y material del sitio Wix indicado por Tomi.
+- WhatsApp inicial: `5491134083465`, tomado del sitio anterior. Revisalo antes de publicar.
+- Instagram inicial: `ume.umami`, tomado del sitio anterior.
+- El correo está vacío porque el sitio anterior mostraba una dirección pero enlazaba otra. Agregá el correo correcto desde el panel.
+- No hay fechas de eventos, precios ni novedades inventadas. La agenda muestra una invitación a consultar mientras no haya próximos eventos.
+- Las imágenes están dentro del proyecto y no dependen de que Wix siga activo. Conservá los derechos necesarios sobre las fotos y el logo.
+
+## Guardado y respaldos
+
+El contenido publicado y los archivos subidos se guardan en un store compartido de **Netlify Blobs**. No se usa `localStorage` como base de datos. Un cambio guardado se ve al volver a cargar el sitio desde otro navegador.
+
+El respaldo JSON contiene textos, publicaciones y enlaces a las imágenes; no incluye los bytes de las fotos subidas. Para una migración a otro proyecto de Netlify, exportá también el store desde las herramientas de Netlify o copiá sus objetos. Los archivos de `public/images` ya vienen incluidos en este ZIP.
+
+Un store site-wide se comparte entre despliegues del mismo proyecto. Si probás Deploy Previews y querés datos separados, configurá `CONTENT_STORE` con otro nombre en el contexto de prueba mediante las variables de Netlify. No cambies el store de producción para probar: aparecería sin los datos guardados anteriores.
+
+El archivo `src/seed.json` es la base inicial. Después del primer guardado, manda el contenido de Blobs; cambiar el seed o volver a subir el código no sobreescribe lo editado en el panel.
+
+## Desarrollo local
+
+```sh
+npm ci
+```
+
+Copiá `.env.example` como `.env`, completá contraseña y secreto, y ejecutá:
+
+```sh
+npm run dev
+```
+
+Abrí `http://localhost:3000`. El servidor local usa archivos en `.local-data` y cookies sin Secure únicamente en este entorno de desarrollo. Es un adaptador de prueba; Netlify usa el adaptador de Blobs. No subas `.local-data` ni `.env` al repositorio.
+
+Para reconstruir los archivos visuales después de editar:
+
+```sh
+npm run build
+```
+
+El proyecto no requiere un framework de frontend. HTML, CSS y módulos JavaScript; backend Node.js en Netlify Functions.
+
+## Archivos principales
+
+| Archivo | Función |
+| --- | --- |
+| `src/site.js` | Sitio público y fichas de eventos/novedades |
+| `src/admin.js` | Panel de contenido |
+| `src/seed.json` | Contenido inicial |
+| `public/styles.css`, `public/admin.css` | Diseño responsive |
+| `server/app.mjs` | API de contenido y fotos |
+| `server/auth.mjs` | Acceso y sesiones |
+| `server/schema.mjs` | Validación de contenido |
+| `netlify/functions/` | Adaptadores de Netlify y limitación de intentos de ingreso |
+| `netlify.toml` | Configuración de build, rutas y cabeceras |
+| `dist/` | Sitio visual ya generado; se regenera en cada build |
+
+## Verificación realizada
+
+- Build del sitio, compilación de las Functions para Node 22 y comprobación de sintaxis de los módulos.
+- 14 pruebas automáticas de acceso, cookies, origen de las solicitudes, guardado, conflictos de versión, borradores, validación de fechas, imágenes y JSON.
+- Revisión visual de escritorio y de ventanas móviles de 390 px, con un ajuste de desbordamiento del panel.
+- Prueba de interfaz: crear un evento, aplicarlo, guardar, verlo en la web y revisar su enlace de WhatsApp.
+- Las pruebas de interfaz usaron exclusivamente datos locales de prueba. Esos datos y las credenciales locales están excluidos del ZIP.
+
+**Pendiente en tu cuenta:** primer despliegue y comprobación real de Netlify Functions/Blobs con tus variables. El código no fue publicado en tu Netlify ni reemplazó el sitio Wix.
+
+## Referencias técnicas
+
+- [Netlify Functions: configuración](https://docs.netlify.com/build/functions/configuration/)
+- [Netlify Blobs](https://docs.netlify.com/build/data-and-storage/netlify-blobs/)
+- [Limitación de solicitudes](https://docs.netlify.com/manage/security/secure-access-to-sites/rate-limiting/)
+
+Tipografías DM Sans y Playfair Display: licencias SIL Open Font License incluidas en `LICENSES/`.

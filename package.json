@@ -1,0 +1,21 @@
+{
+  "name": "ume-umami",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/build.mjs && node scripts/dev.mjs",
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "check:functions": "node scripts/check-functions.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@netlify/blobs": "11.1.12"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

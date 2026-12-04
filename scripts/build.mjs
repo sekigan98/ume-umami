@@ -1,0 +1,14 @@
+import {cp,mkdir,rm,readFile,writeFile} from 'node:fs/promises';
+import {validateContent} from '../server/schema.mjs';
+await rm('dist',{recursive:true,force:true});
+await mkdir('dist/admin',{recursive:true});
+await cp('public','dist',{recursive:true});
+for(const name of ['site.js','admin.js','utils.js'])await cp('src/'+name,'dist/'+name);
+await cp('server/schema.mjs','dist/validation.js');
+await cp('public/admin.html','dist/admin/index.html');
+await rm('dist/admin.html');
+const seed=validateContent(JSON.parse(await readFile('src/seed.json','utf8')));
+await writeFile('dist/initial-content.json',JSON.stringify(seed));
+await writeFile('dist/robots.txt','User-agent: *\nDisallow: /admin\nDisallow: /api/admin/\n');
+await writeFile('dist/404.html','<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Página no encontrada · Ume Umami</title><link rel="stylesheet" href="/fonts.css"><link rel="stylesheet" href="/styles.css"><main class="initial"><img src="/images/logo.webp" alt=""><h1>Esta mesa está en otro lado.</h1><p>No encontramos la página que buscás.</p><a class="button primary" href="/">Volver al inicio</a></main></html>');
+console.log('Sitio preparado en dist/. Functions en netlify/functions/.');
