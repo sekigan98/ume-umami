@@ -11,12 +11,17 @@ export function safeImage(value) {
   try { if (new URL(url).protocol === 'https:') return url; } catch {}
   throw new HttpError(400, 'La imagen debe ser una dirección HTTPS o una imagen subida desde el panel.');
 }
+export function safeVideo(value){
+  const url=text(value,200);
+  if(!url||/^\/api\/video\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(url))return url;
+  throw new HttpError(400,'Elegí un video cargado desde el panel.');
+}
 export const fields = {
   experiences: ['title','category','description','image','status'],
   events: ['title','category','description','image','status','date','time','city','venue','price','availability','featured'],
   news: ['title','category','description','image','status','date'],
   team: ['name','role','bio','image','status'],
-  gallery: ['title','category','image','status']
+  gallery: ['title','category','image','status','mediaType','video']
 };
 const settingNames = ['brand','tagline','heroTitle','heroText','heroImage','location','whatsapp','instagram','email','storyTitle','storyText','storyImage','contactTitle','contactText','agendaText','emptyAgenda'];
 function validDate(v) { return /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v)) && new Date(v).toISOString().slice(0,10) === v; }
@@ -40,6 +45,13 @@ export function validateContent(input) {
       if (!/^[\w-]+$/.test(row.id) || ids.has(row.id)) throw new HttpError(400, 'Identificador inválido o duplicado.');
       ids.add(row.id);
       for (const key of names) row[key] = key==='image' ? safeImage(item[key] ?? '') : key==='featured' ? item[key]===true : text(item[key] ?? '', key==='description' ? 12000 : 3000);
+      if(collection==='gallery'){
+        row.mediaType=row.mediaType||'image';
+        if(!['image','video'].includes(row.mediaType))throw new HttpError(400,'Tipo de archivo de galería inválido.');
+        row.video=row.mediaType==='video'?safeVideo(row.video):'';
+        if(row.mediaType==='video'&&!row.video)throw new HttpError(400,'Terminá de cargar el video antes de aplicar.');
+        if(!row.image)throw new HttpError(400,'Elegí una foto o una portada para la galería.');
+      }
       if (!(row.title || row.name)) throw new HttpError(400, 'Todos los elementos deben tener un título o nombre.');
       if (!['draft','published'].includes(row.status)) throw new HttpError(400, 'Estado de publicación inválido.');
       if (names.includes('date') && row.date && !validDate(row.date)) throw new HttpError(400, 'La fecha no es válida.');

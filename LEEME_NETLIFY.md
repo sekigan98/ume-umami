@@ -1,4 +1,4 @@
-# Ume Umami · Web y panel 1.1
+# Ume Umami · Web y panel 1.2
 
 Sitio independiente de Wix, preparado para Netlify. Incluye código completo, fotos y logo recuperados del sitio original, tipografías locales, panel de contenido y almacenamiento compartido.
 
@@ -8,14 +8,17 @@ Sitio independiente de Wix, preparado para Netlify. Incluye código completo, fo
 - Animaciones de entrada y aparición progresiva de secciones al desplazarse.
 - Flores y pétalos de ume cayendo, con menor cantidad en celulares y botón para pausarlos. Se respeta la preferencia de reducir movimiento del dispositivo.
 - Firma en el footer: “Diseño y desarrollo por Tomás Romeo”, con enlace a su perfil de LinkedIn.
-- Experiencias, historia, equipo y galería ampliable.
+- Experiencias, historia, equipo y galería ampliable con fotos y videos.
 - Agenda con filtros por categoría, eventos destacados, horarios, ciudad, lugar y valor opcional.
 - Eventos publicados o en borrador; disponibilidad abierta, completa o cancelada. Los eventos anteriores pasan a un archivo consultable.
 - Novedades con lectura ampliada. Esta sección aparece cuando hay una publicación.
 - Reservas y consultas por WhatsApp. La reserva se confirma en la conversación; la web no cobra ni asigna cupos.
 - Panel en `/admin` para editar todas esas secciones y los datos de contacto.
 - Subida de fotos, conversión a WebP y reducción a 1600 px. El servidor acepta hasta 2 MB por imagen.
-- Respaldo e importación JSON de textos y referencias a fotos.
+- Videos subidos desde celular o PC: MP4, WebM y MOV compatibles, hasta 16 MB y 2 minutos.
+- Portada automática o elegida, progreso de carga y cancelación.
+- Galería con marcos de proporción uniforme; fotos y videos completos, sin estirarlos ni recortarlos.
+- Respaldo e importación JSON de textos y referencias a fotos y videos.
 - Sesiones de 8 horas con cookies HttpOnly y protección del servidor para cada escritura.
 - Guardado con control de versión: dos pestañas no pisan cambios sin avisar.
 
@@ -88,6 +91,53 @@ No se incluye ni se necesita un token personal dentro de los archivos del sitio.
 
 El panel avisa si salís con cambios sin guardar. Si detecta cambios de otra pestaña, no los sobrescribe: exportá tu borrador desde Respaldo, recargá y aplicá las correcciones sobre la versión actual.
 
+**Textos y contacto** permite cambiar el WhatsApp en un único lugar. Todos los enlaces de consulta y reserva toman ese número. Ingresalo en formato internacional, solo números; para móviles argentinos, por ejemplo `5491134083465`.
+
+Al marcar un evento como **Completo**, la consulta ofrece lista de espera. Al marcarlo como **Cancelado**, la ficha lo informa y propone consultar otras experiencias. Las fechas se evalúan según el día en Argentina.
+
+Eliminar un elemento lo quita del borrador y se aplica al guardar. Si solo querés ocultarlo, cambialo a Borrador. Las fotos y los videos completados no se borran automáticamente cuando quitás una publicación, para no romper otras referencias.
+
+## Videos y galería · Versión 1.2
+
+1. En **Galería**, presioná **Agregar archivo** o editá uno existente.
+2. Completá título y categoría, y usá **Elegir foto o video**. Se puede seleccionar desde la computadora o la galería del celular.
+3. Para un video, el panel prepara una portada y muestra el progreso. Podés detener la carga desde **Cancelar carga**.
+4. Si querés otra portada, usá **Cambiar portada** para seleccionar una foto.
+5. Esperá a que termine, elegí Publicado o Borrador, presioná **Aplicar al borrador** y luego **Guardar cambios**.
+
+Durante una carga se bloquea guardar o cambiar de sección, para evitar publicar referencias incompletas. Si falla o se cancela, el archivo anterior del elemento se conserva. El servidor comprueba que el video esté completo antes de aceptar su referencia en el contenido.
+
+### Tamaños y formatos
+
+- **Fotos:** JPG, PNG o WebP de hasta 15 MB antes de optimizar. Se reducen a un máximo de 1600 px manteniendo su proporción; el resultado debe pesar hasta 2 MB.
+- **Videos:** máximo 16 MiB (aproximadamente 16 MB en la interfaz) y 120 segundos. Se admiten MP4/M4V, WebM y MOV que el navegador pueda leer.
+- El panel verifica que pueda obtener las dimensiones, duración y una portada antes de iniciar la carga del video.
+- El formato del archivo y el códec son cosas distintas: un MOV o MP4 con un códec que el navegador no puede leer debe exportarse como MP4 compatible, por ejemplo H.264. No se garantiza cualquier códec por tener extensión MP4/MOV.
+- Los videos no se convierten, comprimen ni deforman en el servidor: se guardan sus bytes originales. Para un archivo que excede el límite, exportalo más pequeño o recortalo antes de cargar.
+- La web no descarga ni reproduce todos los videos al entrar. Las tarjetas usan portadas y un indicador de video; el reproductor se crea al abrir la ficha, tiene controles y no arranca automáticamente.
+
+### Proporciones y diseño
+
+Todas las tarjetas de la galería mantienen un marco 4:5. Tanto las fotos como las portadas se ajustan completas con `object-fit: contain`, con espacio libre cuando sus proporciones no coinciden con el marco. No se estiran ni se recortan para llenar ese espacio.
+
+Al abrir un elemento, la foto o el video se ajusta al ancho y alto disponibles de la pantalla conservando su proporción original. El contenedor tiene altura acotada para que un video vertical no empuje el resto del diseño. Al cerrar la ficha o pasar a otro archivo, el reproductor se detiene y se libera.
+
+Los videos se habilitan en **Galería**. Las fotos de portada del sitio, experiencias, eventos y equipo siguen siendo imágenes.
+
+### Guardado en Netlify
+
+La subida envía partes de 1 MiB, por separado, y solo publica la referencia cuando todas están verificadas. La lectura admite `Range` y `HEAD` para permitir buscar posiciones del video sin enviarlo entero cada vez; una lectura parcial devuelve hasta 2 MiB. Sin `Range`, la respuesta usa streaming y el tamaño completo permitido queda por debajo del límite de respuesta streaming documentado por Netlify.
+
+El almacenamiento sigue siendo Netlify Blobs. No hace falta crear otro servicio, añadir variables ni instalar FFmpeg para ejecutar la web. El espacio y la transferencia de los videos consumen los recursos de tu cuenta, igual que los demás archivos.
+
+Cancelar una carga invalida esa sesión y elimina sus partes. Las cargas interrumpidas al cerrar abruptamente la pestaña vencen a las 2 horas; sus objetos pueden requerir limpieza en el almacenamiento. Los videos ya completados no se eliminan al quitar una publicación, para conservar otras referencias y respaldos.
+
+### Actualizar desde 1.1
+
+Si usás el ZIP de **solo modificados**, fusioná sus carpetas con la raíz de la versión 1.1 y conservá los demás archivos. Volvé a desplegar con el build habitual. La actualización incluye las Functions, `netlify.toml`, el panel y los archivos generados: no subas solamente `dist`.
+
+Mantené el mismo proyecto de Netlify y el mismo `CONTENT_STORE`. Las fotos y los textos ya guardados siguen siendo compatibles, sin migración manual.
+
 ## Novedades de la versión 1.1
 
 - Entradas escalonadas en la portada y en las tarjetas al llegar a cada sección.
@@ -97,16 +147,6 @@ El panel avisa si salís con cambios sin guardar. Si detecta cambios de otra pes
 - El efecto se pausa cuando la pestaña está oculta o al abrir una foto o una ficha; también se puede pausar desde el botón Pétalos. La elección se recuerda durante la sesión del navegador.
 - Cuando el dispositivo solicita reducir movimiento, se desactivan los pétalos y las entradas, y todo el contenido permanece visible.
 - Crédito en el footer con enlace `https://www.linkedin.com/in/tomasromeo/`, que abre en otra pestaña.
-
-Si usás el ZIP de **solo modificados**, fusioná sus carpetas con la raíz del proyecto anterior, conservando los demás archivos, y ejecutá el build habitual. Incluye `src/motion.js`, su copia generada `dist/motion.js` y el script de build actualizado. No requiere cambiar variables de Netlify.
-
-En esta actualización se comprobaron sintaxis, build y contenido de los paquetes. La revisión visual en navegador de las animaciones nuevas queda pendiente; las pruebas visuales detalladas al final corresponden a la base 1.0.
-
-**Textos y contacto** permite cambiar el WhatsApp en un único lugar. Todos los enlaces de consulta y reserva toman ese número. Ingresalo en formato internacional, solo números; para móviles argentinos, por ejemplo `5491134083465`.
-
-Al marcar un evento como **Completo**, la consulta ofrece lista de espera. Al marcarlo como **Cancelado**, la ficha lo informa y propone consultar otras experiencias. Las fechas se evalúan según el día en Argentina.
-
-Eliminar un elemento lo quita del borrador y se aplica al guardar. Si solo querés ocultarlo, cambialo a Borrador. Las imágenes cargadas no se borran automáticamente cuando quitás una publicación, para no romper otras referencias.
 
 ## Contenido inicial y revisión
 
@@ -121,7 +161,7 @@ Eliminar un elemento lo quita del borrador y se aplica al guardar. Si solo quer�
 
 El contenido publicado y los archivos subidos se guardan en un store compartido de **Netlify Blobs**. No se usa `localStorage` como base de datos. Un cambio guardado se ve al volver a cargar el sitio desde otro navegador.
 
-El respaldo JSON contiene textos, publicaciones y enlaces a las imágenes; no incluye los bytes de las fotos subidas. Para una migración a otro proyecto de Netlify, exportá también el store desde las herramientas de Netlify o copiá sus objetos. Los archivos de `public/images` ya vienen incluidos en este ZIP.
+El respaldo JSON contiene textos, publicaciones y enlaces a fotos y videos; no incluye los bytes de esos archivos. Las partes de los videos y sus manifiestos también pertenecen al store y deben copiarse para una migración completa. Para una migración a otro proyecto de Netlify, exportá también el store desde las herramientas de Netlify o copiá sus objetos. Los archivos de `public/images` ya vienen incluidos en este ZIP.
 
 Un store site-wide se comparte entre despliegues del mismo proyecto. Si probás Deploy Previews y querés datos separados, configurá `CONTENT_STORE` con otro nombre en el contexto de prueba mediante las variables de Netlify. No cambies el store de producción para probar: aparecería sin los datos guardados anteriores.
 
@@ -157,7 +197,9 @@ El proyecto no requiere un framework de frontend. HTML, CSS y módulos JavaScrip
 | `src/admin.js` | Panel de contenido |
 | `src/seed.json` | Contenido inicial |
 | `public/styles.css`, `public/admin.css` | Diseño responsive |
-| `server/app.mjs` | API de contenido y fotos |
+| `server/app.mjs` | API de contenido y archivos |
+| `server/video.mjs` | Subida por partes y lectura de videos |
+| `src/uploads.js`, `src/media-config.js` | Preparación de archivos, portadas y límites compartidos |
 | `server/auth.mjs` | Acceso y sesiones |
 | `server/schema.mjs` | Validación de contenido |
 | `netlify/functions/` | Adaptadores de Netlify y limitación de intentos de ingreso |
@@ -167,8 +209,10 @@ El proyecto no requiere un framework de frontend. HTML, CSS y módulos JavaScrip
 ## Verificación realizada
 
 - Build del sitio, compilación de las Functions para Node 22 y comprobación de sintaxis de los módulos.
-- 14 pruebas automáticas de acceso, cookies, origen de las solicitudes, guardado, conflictos de versión, borradores, validación de fechas, imágenes y JSON.
-- Revisión visual de escritorio y de ventanas móviles de 390 px, con un ajuste de desbordamiento del panel.
+- **39 pruebas automáticas:** las 14 originales y 25 verificaciones adicionales de videos, rangos HTTP, cancelación, reintentos, tamaño máximo, referencias de contenido y compatibilidad de las galerías anteriores.
+- Se subieron y recuperaron archivos reales MP4 vertical y horizontal, WebM y MOV mediante la API de prueba, con igualdad de bytes. FFprobe confirmó las dimensiones originales de las muestras. Las muestras en `tests/fixtures` son sintéticas y no aparecen en la galería pública.
+- En la base 1.0 se realizó una revisión visual de escritorio y de ventanas móviles de 390 px, con un ajuste de desbordamiento del panel.
+- En la versión 1.2 se verificaron build, sintaxis, API y archivos. La revisión visual en navegador del nuevo reproductor y del formulario de subida queda pendiente.
 - Prueba de interfaz: crear un evento, aplicarlo, guardar, verlo en la web y revisar su enlace de WhatsApp.
 - Las pruebas de interfaz usaron exclusivamente datos locales de prueba. Esos datos y las credenciales locales están excluidos del ZIP.
 
@@ -177,6 +221,7 @@ El proyecto no requiere un framework de frontend. HTML, CSS y módulos JavaScrip
 ## Referencias técnicas
 
 - [Netlify Functions: configuración](https://docs.netlify.com/build/functions/configuration/)
+- [Netlify Functions: respuestas streaming](https://docs.netlify.com/build/functions/api/)
 - [Netlify Blobs](https://docs.netlify.com/build/data-and-storage/netlify-blobs/)
 - [Limitación de solicitudes](https://docs.netlify.com/manage/security/secure-access-to-sites/rate-limiting/)
 

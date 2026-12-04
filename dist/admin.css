@@ -13,3 +13,15 @@
 
 .status-pill,.form-error{font-size:.875rem!important}
 @media(max-width:370px){.sidebar-bottom button{font-size:0}.sidebar-bottom button svg{width:18px;height:18px}}
+
+/* Vistas previas sin deformación y carga de videos con progreso. */
+.upload-preview{object-fit:contain;background:#eee6df;max-width:100%}
+.gallery-upload-frame{width:min(100%,330px);aspect-ratio:4/5;display:flex;align-items:center;justify-content:center;background:#e9e1d8;border:1px solid var(--line);border-radius:4px;overflow:hidden;margin-bottom:12px}
+.gallery-upload-frame .upload-preview{width:100%;height:100%;max-width:100%;max-height:100%;margin:0;object-fit:contain}
+.gallery-upload-actions{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.media-kind{display:block;color:var(--plum);font-size:.875rem;font-weight:500}
+.upload-progress{display:block;width:100%;max-width:480px;height:12px;margin:16px 0 12px;accent-color:var(--plum)}
+.upload-progress[hidden],.cancel-upload[hidden],[data-poster-label][hidden]{display:none!important}
+.cancel-upload{margin-top:10px;font-size:.875rem}
+.image-field[aria-busy=true] .upload-button{opacity:.55;cursor:wait}
+.content-row>img{object-fit:contain;background:#e9e1d8}

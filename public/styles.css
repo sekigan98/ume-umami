@@ -43,3 +43,20 @@
 @media(max-width:800px){.footer-bottom{grid-template-columns:minmax(0,1fr) auto}.footer-credit{grid-column:1/-1;grid-row:2;text-align:left}.footer-admin{grid-column:2;grid-row:1}.footer-bottom>span:first-child{max-width:none}}
 @media(max-width:560px){.petals-toggle{left:18px;bottom:18px;min-height:38px;padding:8px 11px}.footer-bottom{font-size:.75rem;gap:15px}.footer-credit{font-size:.875rem}.motion-ready [data-reveal]{transform:translateY(18px)}.motion-ready [data-reveal].is-visible,.motion-ready [data-reveal]:focus-within{transform:none}}
 @media(prefers-reduced-motion:reduce){.ume-petal-layer,.petals-toggle{display:none!important}.motion-ready [data-reveal]{opacity:1!important;transform:none!important;transition:none!important}.motion-hero .hero-copy>*,.motion-hero .hero-visual,.motion-hero .hero-bottom,.motion-hero .hero-seal,.detail-dialog[open],.gallery-dialog[open]{animation:none!important}}
+
+/* La galería conserva marcos estables y muestra cada archivo completo. */
+.gallery-grid{grid-auto-rows:auto;align-items:start}
+.gallery-item{width:100%;aspect-ratio:4/5;min-width:0;background:#211b18}
+.gallery-item img{width:100%;height:100%;object-fit:contain;object-position:center;transform:none!important;opacity:1}
+.gallery-item .gallery-caption{opacity:1;transform:none;font-size:.875rem;overflow-wrap:anywhere;pointer-events:none}
+.gallery-item .gallery-caption small{font-size:.75rem}
+.gallery-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);filter:drop-shadow(0 2px 7px #0005);pointer-events:none}
+.gallery-item>.media-badge{position:absolute;inset:12px 12px auto auto;padding:4px 9px;border-radius:20px;background:#24171ed9;color:white;font-size:.75rem;line-height:1.4;opacity:1;transform:none;text-align:center;pointer-events:none}
+.gallery-dialog{max-height:92dvh}
+.gallery-media{display:flex;align-items:center;justify-content:center;width:100%;height:min(65dvh,700px);overflow:hidden;background:#171310}
+.gallery-media>img,.gallery-media>video{display:block;max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain;object-position:center}
+.gallery-dialog figcaption{overflow-wrap:anywhere}
+.gallery-error{color:#ead5d5;font-size:.875rem;padding:0 20px 12px;line-height:1.7}
+.gallery-error a{text-decoration:underline;color:white}
+.gallery-error[hidden]{display:none}
+@media(max-width:560px){.gallery-media{height:60dvh}.gallery-item .gallery-caption{font-size:.8125rem}.gallery-item .gallery-caption small{font-size:.6875rem}.gallery-item>.media-badge{inset:9px 9px auto auto;font-size:.75rem}}

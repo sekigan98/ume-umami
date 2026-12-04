@@ -3,7 +3,7 @@ import {validateContent} from '../server/schema.mjs';
 await rm('dist',{recursive:true,force:true});
 await mkdir('dist/admin',{recursive:true});
 await cp('public','dist',{recursive:true});
-for(const name of ['site.js','admin.js','utils.js','motion.js'])await cp('src/'+name,'dist/'+name);
+for(const name of ['site.js','admin.js','utils.js','motion.js','media-config.js','uploads.js'])await cp('src/'+name,'dist/'+name);
 await cp('server/schema.mjs','dist/validation.js');
 await cp('public/admin.html','dist/admin/index.html');
 await rm('dist/admin.html');

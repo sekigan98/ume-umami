@@ -2,6 +2,7 @@ import seed from '../src/seed.json' with { type:'json' };
 import { HttpError, validateContent, publicContent } from './schema.mjs';
 import {configFromEnv,requireConfig,login,session,sameOrigin,sessionCookie} from './auth.mjs';
 import {randomUUID} from 'node:crypto';
+import {startVideo,putVideoPart,finishVideo,cancelVideo,serveVideo,assertVideosReady} from './video.mjs';
 export const json=(data,status=200,headers={})=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff',...headers}});
 async function readJson(req,limit=500000) {
   if (!(req.headers.get('content-type')||'').includes('application/json')) throw new HttpError(415,'Se esperaba JSON.');
@@ -38,6 +39,7 @@ export function createApp({getStore,config=configFromEnv()}={}) {
           sameOrigin(req);const body=await readJson(req);
           if (body.etag!==null && (typeof body.etag!=='string'||body.etag.length>200)) throw new HttpError(400,'Versión inválida.');
           const content=validateContent(body.content);
+          await assertVideosReady(store,content);
           const saved=await store.setJSON('content',content,body.etag?{onlyIfMatch:body.etag}:{onlyIfNew:true});
           if (!saved.modified) throw new HttpError(409,'El contenido cambió en otra pestaña. Exportá tus cambios y recargá antes de guardar.');
           return json({ok:true,etag:saved.etag});
@@ -54,6 +56,19 @@ export function createApp({getStore,config=configFromEnv()}={}) {
         const id=randomUUID();await getStore().set('media/'+id,bytes,{metadata:{mime}});
         return json({url:'/api/media/'+id});
       }
+      if(path==='/api/video-upload'&&req.method==='POST'){
+        session(req,config);sameOrigin(req);
+        return json(await startVideo(getStore(),await readJson(req,4096)));
+      }
+      const videoUpload=/^\/api\/video-upload\/([a-f0-9-]{36})(?:\/(\d+|finish))?$/.exec(path);
+      if(videoUpload&&['PUT','POST','DELETE'].includes(req.method)){
+        session(req,config);sameOrigin(req);const [,id,action]=videoUpload;
+        if(req.method==='PUT'&&/^\d+$/.test(action||''))return json(await putVideoPart(getStore(),id,Number(action),req));
+        if(req.method==='POST'&&action==='finish')return json(await finishVideo(getStore(),id));
+        if(req.method==='DELETE'&&!action)return json(await cancelVideo(getStore(),id));
+      }
+      const video=/^\/api\/video\/([a-f0-9-]{36})$/.exec(path);
+      if(video&&['GET','HEAD'].includes(req.method))return await serveVideo(getStore(),video[1],req);
       if (/^\/api\/media\/[a-f0-9-]{36}$/.test(path) && req.method==='GET') {
         const file=await getStore().getWithMetadata('media/'+path.split('/').pop(),{type:'arrayBuffer'});
         if (!file) throw new HttpError(404,'Imagen no encontrada.');
