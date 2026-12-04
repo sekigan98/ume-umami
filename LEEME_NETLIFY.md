@@ -1,10 +1,13 @@
-# Ume Umami · Web y panel 1.0
+# Ume Umami · Web y panel 1.1
 
 Sitio independiente de Wix, preparado para Netlify. Incluye código completo, fotos y logo recuperados del sitio original, tipografías locales, panel de contenido y almacenamiento compartido.
 
 ## Qué incluye
 
 - Inicio con nueva presentación y acceso a las experiencias.
+- Animaciones de entrada y aparición progresiva de secciones al desplazarse.
+- Flores y pétalos de ume cayendo, con menor cantidad en celulares y botón para pausarlos. Se respeta la preferencia de reducir movimiento del dispositivo.
+- Firma en el footer: “Diseño y desarrollo por Tomás Romeo”, con enlace a su perfil de LinkedIn.
 - Experiencias, historia, equipo y galería ampliable.
 - Agenda con filtros por categoría, eventos destacados, horarios, ciudad, lugar y valor opcional.
 - Eventos publicados o en borrador; disponibilidad abierta, completa o cancelada. Los eventos anteriores pasan a un archivo consultable.
@@ -84,6 +87,20 @@ No se incluye ni se necesita un token personal dentro de los archivos del sitio.
 6. Presioná **Guardar cambios** en la barra superior para escribir en el almacenamiento y publicar.
 
 El panel avisa si salís con cambios sin guardar. Si detecta cambios de otra pestaña, no los sobrescribe: exportá tu borrador desde Respaldo, recargá y aplicá las correcciones sobre la versión actual.
+
+## Novedades de la versión 1.1
+
+- Entradas escalonadas en la portada y en las tarjetas al llegar a cada sección.
+- Movimiento suave del sello de la portada y transiciones al abrir fotografías o fichas.
+- Caída decorativa de flores y pétalos dibujados en canvas, sin nuevas dependencias ni descargas externas.
+- Efecto limitado a 13 partículas en celulares, 20 en pantallas intermedias y 28 en escritorio, con dibujo a un máximo aproximado de 30 cuadros por segundo.
+- El efecto se pausa cuando la pestaña está oculta o al abrir una foto o una ficha; también se puede pausar desde el botón Pétalos. La elección se recuerda durante la sesión del navegador.
+- Cuando el dispositivo solicita reducir movimiento, se desactivan los pétalos y las entradas, y todo el contenido permanece visible.
+- Crédito en el footer con enlace `https://www.linkedin.com/in/tomasromeo/`, que abre en otra pestaña.
+
+Si usás el ZIP de **solo modificados**, fusioná sus carpetas con la raíz del proyecto anterior, conservando los demás archivos, y ejecutá el build habitual. Incluye `src/motion.js`, su copia generada `dist/motion.js` y el script de build actualizado. No requiere cambiar variables de Netlify.
+
+En esta actualización se comprobaron sintaxis, build y contenido de los paquetes. La revisión visual en navegador de las animaciones nuevas queda pendiente; las pruebas visuales detalladas al final corresponden a la base 1.0.
 
 **Textos y contacto** permite cambiar el WhatsApp en un único lugar. Todos los enlaces de consulta y reserva toman ese número. Ingresalo en formato internacional, solo números; para móviles argentinos, por ejemplo `5491134083465`.
 
